@@ -1,0 +1,26 @@
+# =============================================================================
+# 四合一代理模板 — AnyTLS 服务端 systemd 服务
+# 这是模板文件，不要直接用，也不要把填好真实值后的文件公开。
+# 用法：把 <...> 占位符换成你自己的值，复制为 anytls-server.service，
+# 放到 /etc/systemd/system/，再 systemctl daemon-reload && systemctl enable --now anytls-server。
+# 密码建议用独立的密码文件（见 anytls/password.example.txt），不要写进服务文件里。
+# =============================================================================
+[Unit]
+Description=AnyTLS Server
+After=network.target
+
+[Service]
+# 建议新建一个独立的系统用户跑 AnyTLS，不要用 root。
+# 新建用户示例：useradd -r -s /usr/sbin/nologin anytls
+User=<YOUR_ANYTLS_USER>
+Group=<YOUR_ANYTLS_USER>
+Type=simple
+# anytls-go 服务端：监听 TCP 8443，密码从文件读取。
+# 把密码文件路径换成你自己的，例如 /etc/anytls/password.txt。
+ExecStart=/usr/local/bin/anytls-server -l 0.0.0.0:8443 -p $(cat <YOUR_ANYTLS_PASSWORD_FILE>)
+Restart=on-failure
+RestartSec=5
+# 密码文件权限建议 600，属主为上面的运行用户。
+
+[Install]
+WantedBy=multi-user.target

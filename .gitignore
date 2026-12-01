@@ -1,0 +1,30 @@
+# 填好真实值的配置文件、密钥和证书一律不进仓库
+# 只提交 *.example.* 模板文件
+
+# Xray 实际配置（由 config.example.json 复制后填写）
+xray/config.json
+
+# Hysteria2 实际配置
+hysteria2/config.yaml
+
+# AnyTLS 密码文件
+anytls/password.txt
+*.password
+
+# 证书和私钥
+*.crt
+*.key
+*.pem
+*.p12
+
+# Caddy 实际配置
+caddy/Caddyfile
+
+# 生成的 Mihomo 订阅文件（由 config.example.yaml 复制后填写）
+mihomo/config.yaml
+subscription.yaml
+
+# 日志和临时文件
+*.log
+*.tmp
+.DS_Store

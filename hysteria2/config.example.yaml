@@ -1,0 +1,30 @@
+# =============================================================================
+# 四合一代理模板 — Hysteria2 服务端配置
+# 这是模板文件，不要直接用，也不要把填好真实值后的文件公开。
+# 用法：复制为 config.yaml，把所有 <...> 占位符换成你自己的值。
+# 各项的生成方法见仓库根目录 README 和 scripts/generate-secrets.sh。
+# =============================================================================
+
+# 监听地址：UDP 8443。Hysteria2 只走 UDP（QUIC），
+# 防火墙必须单独放行 UDP 8443，TCP 规则不覆盖 UDP。
+listen: :8443
+
+tls:
+  # 自签证书路径，见 scripts/generate-secrets.sh
+  # 客户端需要开“跳过证书验证”，或用证书指纹固定。
+  cert: <YOUR_CERT_PATH>
+  key: <YOUR_KEY_PATH>
+
+# 连接密码：用随机字符串，例如 openssl rand -base64 24
+# 客户端密码必须和这里一致。
+auth:
+  type: password
+  password: <YOUR_HYSTERIA2_PASSWORD>
+
+# 可选：伪装成一个普通网站，别人直接访问时看到这个页面。
+# 不填也可以，留空即关闭。
+masquerade:
+  type: proxy
+  proxy:
+    url: https://<YOUR_MASQUERADE_DOMAIN>
+    rewriteHost: true

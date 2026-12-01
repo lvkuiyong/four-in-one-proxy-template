@@ -1,0 +1,79 @@
+# =============================================================================
+# 四合一代理模板 — Mihomo 订阅配置
+# 这是模板文件，不要直接用，也不要把填好真实值后的文件公开。
+# 用法：复制为 config.yaml，把所有 <...> 占位符换成你自己的值，
+# 再用 `mihomo -t -f config.yaml` 校验，通过后再让 Caddy 发出去。
+# 各项的生成方法见仓库根目录 README 和 scripts/generate-secrets.sh。
+#
+# 注意：AnyTLS 节点需要较新的客户端核心（Mihomo 1.19 以上），
+# 旧客户端可能认不出这个节点。订阅里还有另外三个节点，
+# 旧客户端忽略 AnyTLS 也能正常用。
+# =============================================================================
+
+proxies:
+  # 1. VLESS + Reality，TCP 443，主力节点
+  - name: <YOUR_NODE_NAME>-VLESS-Reality
+    type: vless
+    server: <YOUR_SERVER_IP>
+    port: 443
+    uuid: <YOUR_UUID>
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: <YOUR_SNI_DOMAIN>
+    reality-opts:
+      public-key: <YOUR_REALITY_PUBLIC_KEY>
+      short-id: <YOUR_REALITY_SHORT_ID>
+    client-fingerprint: chrome
+
+  # 2. VMess + WebSocket + TLS，TCP 2083，兼容老客户端
+  - name: <YOUR_NODE_NAME>-VMess-WS-TLS
+    type: vmess
+    server: <YOUR_SERVER_IP>
+    port: 2083
+    uuid: <YOUR_UUID>
+    alterId: 0
+    cipher: auto
+    udp: true
+    tls: true
+    # 自签证书：新版客户端用证书指纹固定代替 allowInsecure。
+    # 指纹用 openssl x509 -in <YOUR_CERT_PATH> -noout -fingerprint -sha256 查。
+    servername: <YOUR_SERVER_IP>
+    network: ws
+    ws-opts:
+      path: <YOUR_VMESS_PATH>
+    # 旧客户端才需要下面这行，新版请改用证书指纹固定：
+    # skip-cert-verify: true
+
+  # 3. Hysteria2，UDP 8443，弱网加速
+  - name: <YOUR_NODE_NAME>-Hysteria2
+    type: hysteria2
+    server: <YOUR_SERVER_IP>
+    port: 8443
+    password: <YOUR_HYSTERIA2_PASSWORD>
+    sni: <YOUR_SERVER_IP>
+    # 自签证书：客户端需要开跳过证书验证，或用证书指纹固定。
+    skip-cert-verify: true
+
+  # 4. AnyTLS，TCP 8443，只有 TCP 能通时的备选
+  - name: <YOUR_NODE_NAME>-AnyTLS
+    type: anytls
+    server: <YOUR_SERVER_IP>
+    port: 8443
+    password: <YOUR_ANYTLS_PASSWORD>
+    # 客户端核心须为 Mihomo 1.19 以上，旧客户端可能认不出这个节点。
+
+proxy-groups:
+  # 手选组：四个节点 + 直连，默认走 VLESS
+  - name: PROXY
+    type: select
+    proxies:
+      - <YOUR_NODE_NAME>-VLESS-Reality
+      - <YOUR_NODE_NAME>-VMess-WS-TLS
+      - <YOUR_NODE_NAME>-Hysteria2
+      - <YOUR_NODE_NAME>-AnyTLS
+      - DIRECT
+
+rules:
+  - MATCH,PROXY
